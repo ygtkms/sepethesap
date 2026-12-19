@@ -1,0 +1,33 @@
+name: Check page
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate HTML
+        run: npx --yes html-validate@9 index.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Meta description and update dates
+        run: python .github/scripts/check_page.py index.html
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress index.html README.md
+          fail: true
